@@ -1,0 +1,29 @@
+# Render Blueprint — MAC Trailer Rental
+# Deploy: Render Dashboard > New > Blueprint, or New > Web Service using these same settings.
+# Plan: Starter ($7/mo, always-on) + 1 GB persistent disk ($0.25/mo) = $7.25/mo all-in.
+# Confirm those prices on render.com/pricing at signup — prices can change.
+services:
+  - type: web
+    name: mac-trailers-rentals
+    env: node
+    plan: starter
+    buildCommand: npm install
+    startCommand: npm start
+    disk:
+      name: mac-data
+      mountPath: /opt/render/project/src/data
+      sizeGB: 1
+    envVars:
+      # Fill these in Render Dashboard > service > Environment. Never put real keys in this file.
+      - key: STRIPE_SECRET_KEY
+        sync: false # Joe pastes the test key first (sk_test_...), then the live key (sk_live_...)
+      - key: STRIPE_PUBLISHABLE_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false # whsec_... from Stripe Dashboard > Developers > Webhooks
+      - key: ADMIN_KEY
+        sync: false # a long random password Joe invents for /admin.html
+      - key: BASE_URL
+        sync: false # Start: https://mac-trailers-rentals.onrender.com — then switch to https://mactrailerrentals.com (bought at Porkbun, 2026-11-28) once DNS is pointed at Render
+      - key: REQUEST_EXTENDED_AUTHORIZATION
+        value: "false"

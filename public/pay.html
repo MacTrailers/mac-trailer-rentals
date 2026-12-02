@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pay for your rental — MAC Trailer Rental</title>
+<style>body{margin:0;font-family:system-ui,sans-serif;background:#0c0c0c;color:#f5f2ea}main{max-width:680px;margin:0 auto;padding:28px 20px}
+.card{background:#171717;border:1px solid #2a2a2a;border-radius:14px;padding:20px;margin:16px 0}button{background:#f5c518;color:#111;border:0;padding:14px;border-radius:10px;font-weight:800;width:100%;cursor:pointer}button:disabled{opacity:.45}
+.note{color:#b8b2a3}.amt{font-size:1.6rem;font-weight:800}.done{color:#7ee787}.banner{background:#3a2f00;border:1px solid #f5c518;padding:10px;border-radius:8px}</style></head>
+<body><main><h1>Complete your rental</h1><div id="root">Loading your booking…</div></main>
+<script>
+const id=new URLSearchParams(location.search).get('id');
+const $=s=>document.querySelector(s);const money=c=>'$'+(c/100).toFixed(2);
+async function load(){
+ const r=await fetch('/api/bookings/'+id);const j=await r.json();
+ if(!j.booking){$('#root').textContent=j.error||'Booking not found';return}
+ const b=j.booking;
+ $('#root').innerHTML=`
+ ${b.demo?'<p class="banner">DEMO MODE — no real card is charged or held yet. This preview shows exactly how the live flow will work.</p>':''}
+ <div class="card"><h2>${b.trailer.name}</h2><p class="note">${b.customerName} · ${b.startDate||''} to ${b.endDate||''}</p>
+ <p>Rental fee <span class="amt">${money(b.rentalAmountCents)}</span></p>
+ <p>Security deposit <span class="amt">${money(b.depositCents)}</span> <span class="note">— held, not charged</span></p></div>
+
+ <div class="card"><h3>Step 1 — Pay the rental fee</h3>
+ ${b.rentalStatus==='paid'?'<p class="done">✓ Paid</p>':'<button id="pay">Pay rental fee securely with Stripe</button>'}</div>
+
+ <div class="card"><h3>Step 2 — Authorize the security deposit hold</h3>
+ <p class="note">This reserves ${money(b.depositCents)} on your card. It is <b>not a charge</b>. After the trailer is returned on time, clean and undamaged, MAC releases the hold in full and no money is ever taken. Part may be captured only for documented damage, late return, cleaning, or missing equipment under your signed rental agreement.${b.depositCaptureBefore?' Hold expires: '+new Date(b.depositCaptureBefore*1000).toLocaleString():''}</p>
+ ${b.depositStatus==='held'?'<p class="done">✓ Deposit hold placed — nothing charged</p>'
+   :b.depositStatus==='released'?'<p class="done">✓ Deposit hold released</p>'
+   :b.depositStatus==='captured'?'<p>Deposit partially/fully captured: '+money(b.depositCapturedCents)+'</p>'
+   :'<button id="hold" '+(b.rentalStatus!=='paid'?'disabled':'')+'>Authorize '+money(b.depositCents)+' deposit hold</button>'}</div>`;
+ const pay=$('#pay'); if(pay)pay.onclick=()=>act('pay-rental');
+ const hold=$('#hold'); if(hold)hold.onclick=()=>act('place-deposit-hold');
+}
+async function act(kind){
+ const r=await fetch(`/api/bookings/${id}/${kind}`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+ const j=await r.json();
+ if(j.url){location.href=j.url;return} // real Stripe Checkout
+ if(j.ok){await load()} else alert(j.error||'Something went wrong');
+}
+load();
+</script></body></html>

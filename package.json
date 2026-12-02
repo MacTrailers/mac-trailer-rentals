@@ -1,0 +1,1 @@
+{"dependencies":{"express":"^4.19.2","stripe":"^16.12.0"},"description":"MAC Trailer Rental - South Florida. Stripe rental payment + refundable security deposit HOLD (not a charge).","engines":{"node":">=18"},"main":"server.js","name":"mac-trailers-rentals","private":true,"scripts":{"dev":"node server.js","start":"node server.js"},"type":"commonjs","version":"1.0.0"}

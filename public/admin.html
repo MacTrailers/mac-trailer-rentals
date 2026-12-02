@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin — MAC Trailer Rental</title>
+<style>body{margin:0;font-family:system-ui,sans-serif;background:#0c0c0c;color:#f5f2ea}main{max-width:860px;margin:0 auto;padding:24px 18px}
+.card{background:#171717;border:1px solid #2a2a2a;border-radius:12px;padding:16px;margin:14px 0}
+input,select{width:100%;padding:10px;margin:5px 0 10px;background:#0f0f0f;border:1px solid #2a2a2a;border-radius:8px;color:#f5f2ea}
+button{background:#f5c518;color:#111;border:0;padding:11px 14px;border-radius:9px;font-weight:800;cursor:pointer;margin:4px 4px 4px 0}
+button.ghost{background:#262626;color:#f5f2ea}.note{color:#b8b2a3;font-size:.92rem}.ok{color:#7ee787}code{word-break:break-all}</style></head>
+<body><main><h1>MAC Admin</h1>
+<p class="note">Private page. Enter the ADMIN_KEY you set in .env. Use this to (1) turn an approved quote into a payment link, and (2) release or capture a deposit when a trailer comes back.</p>
+<div class="card"><label>Admin key<input id="key" type="password" placeholder="ADMIN_KEY"></label><button id="load">Load bookings &amp; requests</button> <span id="status"></span></div>
+
+<div class="card"><h2>Create a booking (after you've approved the quote)</h2>
+<label>Customer name<input id="cn"></label><label>Customer email<input id="ce" type="email"></label>
+<label>Trailer<select id="tr"><option value="dump">6 × 12 Dump — $500 deposit</option><option value="enclosed">12-ft Enclosed — $250 deposit</option><option value="boat">Aluminum Boat — $500 deposit</option></select></label>
+<label>Start date<input id="sd" type="date"></label><label>End date<input id="ed" type="date"></label>
+<label>Quoted rental amount (dollars)<input id="amt" type="number" min="1" step="0.01" placeholder="e.g. 150"></label>
+<button id="create">Create payment link</button><p id="created"></p></div>
+
+<div id="list"></div>
+<script>
+const key=()=>document.getElementById('key').value.trim();
+const H=()=>({'Content-Type':'application/json','x-admin-key':key()});
+const money=c=>'$'+(c/100).toFixed(2);
+document.getElementById('load').onclick=load;
+async function load(){
+ const r=await fetch('/api/admin/bookings',{headers:H()});const j=await r.json();
+ if(!r.ok){document.getElementById('status').textContent=j.error;return}
+ document.getElementById('status').innerHTML='<span class="ok">Loaded'+(j.demo?' · DEMO MODE':'')+'</span>';
+ document.getElementById('list').innerHTML=
+  '<div class="card"><h2>Bookings</h2>'+(j.bookings.map(b=>`
+   <p><b>${b.customerName}</b> — ${b.trailer.name}<br>
+   <span class="note">${b.startDate||''} → ${b.endDate||''} · Rental ${money(b.rentalAmountCents)} (${b.rentalStatus}) · Deposit ${money(b.depositCents)} (${b.depositStatus})${b.depositCaptureBefore?' · hold expires '+new Date(b.depositCaptureBefore*1000).toLocaleString():''}</span><br>
+   Pay link: <code>${location.origin}/pay.html?id=${b.id}</code><br>
+   ${b.depositStatus==='held'?`<input id="cap-${b.id}" type="number" min="1" step="0.01" placeholder="Capture amount $ (damage/cleaning/late)"><input id="why-${b.id}" placeholder="Reason (document it)"><button onclick="capture('${b.id}')">Capture that amount only</button><button class="ghost" onclick="release('${b.id}')">Release full deposit</button>`:''}
+   </p>`).join('')||'<p class="note">No bookings yet.</p>')+'</div>'
+  +'<div class="card"><h2>Rental requests</h2>'+(j.requests.map(x=>`<p><b>${x.name}</b> — ${x.trailerId} · ${x.startDate||''} → ${x.endDate||''}<br><span class="note">${x.email||''} ${x.phone||''} · ${x.details||''}</span></p>`).join('')||'<p class="note">No requests yet.</p>')+'</div>';
+}
+document.getElementById('create').onclick=async()=>{
+ const amt=Math.round(parseFloat(document.getElementById('amt').value)*100);
+ const body={customerName:document.getElementById('cn').value,customerEmail:document.getElementById('ce').value,trailerId:document.getElementById('tr').value,startDate:document.getElementById('sd').value,endDate:document.getElementById('ed').value,rentalAmountCents:amt};
+ const r=await fetch('/api/admin/bookings',{method:'POST',headers:H(),body:JSON.stringify(body)});const j=await r.json();
+ document.getElementById('created').innerHTML=j.ok?`Send this link to the customer: <code>${j.payUrl}</code>`:(j.error||'Failed');
+ if(j.ok)load();
+};
+window.release=async(id)=>{if(!confirm('Release the full deposit hold? The renter was never charged.'))return;
+ const r=await fetch(`/api/admin/bookings/${id}/release-deposit`,{method:'POST',headers:H(),body:'{}'});const j=await r.json();alert(j.message||j.error);load();};
+window.capture=async(id)=>{const dollars=parseFloat(document.getElementById('cap-'+id).value);const reason=document.getElementById('why-'+id).value;
+ if(!dollars||!confirm(`Capture $${dollars.toFixed(2)} from the deposit? The rest is released automatically.`))return;
+ const r=await fetch(`/api/admin/bookings/${id}/capture-deposit`,{method:'POST',headers:H(),body:JSON.stringify({amountCents:Math.round(dollars*100),reason})});const j=await r.json();alert(j.message||j.error);load();};
+</script></main></body></html>

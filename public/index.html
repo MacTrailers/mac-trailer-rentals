@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MAC Trailer Rental | South Florida</title>
+<style>
+:root{--bg:#0c0c0c;--panel:#171717;--line:#2a2a2a;--text:#f5f2ea;--muted:#b8b2a3;--accent:#f5c518}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+a{color:var(--accent)}header,section,footer{max-width:1080px;margin:0 auto;padding:28px 20px}
+.brand{letter-spacing:.18em;font-weight:800}.hero h1{font-size:clamp(2.4rem,6vw,4.5rem);line-height:.95;margin:.3em 0}.hero h1 em{color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}.card img{width:100%;height:200px;object-fit:cover;display:block}
+.card .in{padding:18px}.deposit{font-size:1.25rem;font-weight:800;color:var(--accent)}
+table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px solid var(--line);text-align:left}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.step{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+input,select,textarea{width:100%;padding:11px;margin:6px 0 12px;background:#0f0f0f;border:1px solid var(--line);border-radius:8px;color:var(--text)}
+button{background:var(--accent);color:#111;border:0;padding:13px 20px;border-radius:10px;font-weight:800;cursor:pointer;width:100%}
+.note{color:var(--muted);font-size:.92rem}.ok{color:#7ee787}
+</style></head><body>
+<header><div class="brand">MAC TRAILERS &nbsp;·&nbsp; SOUTH FLORIDA</div></header>
+<section class="hero"><h1>Bring the <em>MAC ATTACK.</em></h1>
+<p class="note" style="font-size:1.05rem;color:var(--text)">Dump, enclosed and boat trailers for your next job. Send us your dates, get a personal quote, and arrange pickup after we approve your rental.</p></section>
+
+<section><h2>Pick your perfect fit</h2><div class="grid">
+<div class="card"><img src="/images/dump-6x12-2ft.jpeg" alt="Black 6 by 12 dump trailer"><div class="in"><h3>6 × 12 Dump Trailer</h3><p class="note">2-ft sides · tandem wheels</p><p class="deposit">$500 refundable security deposit</p><p class="note">Separate from rental charges. Not insurance.</p></div></div>
+<div class="card"><img src="/images/enclosed-12.jpeg" alt="12-foot enclosed trailer"><div class="in"><h3>12-foot Enclosed Trailer</h3><p class="note">Covered space for gear you want protected</p><p class="deposit">$250 refundable security deposit</p><p class="note">Separate from rental charges. Not insurance.</p></div></div>
+<div class="card"><img src="/images/aluminum-boat.jpeg" alt="Aluminum boat trailer"><div class="in"><h3>Aluminum Boat Trailer</h3><p class="note">Tandem axle · boats up to 36 ft, subject to verified weight and hull fit approval</p><p class="deposit">$500 refundable security deposit</p><p class="note">Separate from rental charges. Not insurance.</p></div></div>
+</div></section>
+
+<section><h2>Rates &amp; deposits</h2><table>
+<tr><th>Trailer</th><th>Rental</th><th>Refundable deposit</th></tr>
+<tr><td>6 × 12 dump · 2-ft sides</td><td>Request quote</td><td>$500 — held, not charged</td></tr>
+<tr><td>12-foot enclosed</td><td>Request quote</td><td>$250 — held, not charged</td></tr>
+<tr><td>Aluminum boat trailer</td><td>Request quote</td><td>$500 — held, not charged</td></tr>
+</table>
+<p class="note">Dump service: you fill the 6 × 12, we pick it up and dump it — $250 service fee plus the dump facility's disposal charges, paid by the customer.</p></section>
+
+<section><h2>How payment &amp; the deposit work</h2><div class="steps">
+<div class="step"><strong>01 / REQUEST</strong><p class="note">Tell us your trailer and dates below. No payment is taken yet.</p></div>
+<div class="step"><strong>02 / CONFIRM &amp; PAY RENTAL</strong><p class="note">We approve availability and towing/boat fit, send your written quote, and email you a secure Stripe link to pay the rental fee.</p></div>
+<div class="step"><strong>03 / DEPOSIT HOLD AT PICKUP</strong><p class="note">At pickup we place a temporary hold ($250 or $500) on your card. This is <b>not a charge</b> — no money leaves your account, and there is no fee if it's released.</p></div>
+<div class="step"><strong>04 / RETURN = HOLD RELEASED</strong><p class="note">Trailer back on time, clean and undamaged? We release the hold in one click. If there's documented damage, late return or cleaning, we can capture only that part — the rest is released automatically.</p></div>
+</div>
+<p class="note">Holds are placed at pickup, not weeks ahead at booking, because card holds expire (usually about 7 days online). Your signed rental agreement will state the deposit, possible deductions, and release timing before you pay.</p></section>
+
+<section><h2>Request your dates</h2>
+<form id="req"><label>Your name<input required name="name"></label>
+<label>Email<input type="email" name="email"></label>
+<label>Phone<input name="phone"></label>
+<label>Trailer<select name="trailerId"><option value="dump">6 × 12 Dump — $500 deposit</option><option value="enclosed">12-ft Enclosed — $250 deposit</option><option value="boat">Aluminum Boat — $500 deposit</option></select></label>
+<label>Start date<input type="date" name="startDate"></label>
+<label>End date<input type="date" name="endDate"></label>
+<label>What are you hauling / job details<textarea name="details" rows="3"></textarea></label>
+<p class="note">Do not send card details, license numbers, or insurance documents through this form.</p>
+<button>Send request — no payment taken</button><p id="msg"></p></form></section>
+
+<footer class="note">MAC Trailer Rental · South Florida · Pickup requires a valid driver's license, proof of tow-vehicle insurance, and an approved towing setup.<br>Questions? Email us at <a href="mailto:mactrailerrentals@yahoo.com">mactrailerrentals@yahoo.com</a></footer>
+<script>
+document.getElementById('req').addEventListener('submit',async e=>{e.preventDefault();
+const f=new FormData(e.target);const body=Object.fromEntries(f.entries());
+const r=await fetch('/api/requests',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+const j=await r.json();document.getElementById('msg').innerHTML=j.ok?'<span class="ok">Request sent. We\'ll review availability and contact you with pricing and pickup details. Your request does not reserve a trailer.</span>':(j.error||'Something went wrong');
+if(j.ok)e.target.reset();});
+</script></body></html>
