@@ -1,11 +1,12 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Admin — MAC Trailer Rental</title>
-<style>body{margin:0;font-family:system-ui,sans-serif;background:#0c0c0c;color:#f5f2ea}main{max-width:860px;margin:0 auto;padding:24px 18px}
-.card{background:#171717;border:1px solid #2a2a2a;border-radius:12px;padding:16px;margin:14px 0}
-input,select{width:100%;padding:10px;margin:5px 0 10px;background:#0f0f0f;border:1px solid #2a2a2a;border-radius:8px;color:#f5f2ea}
-button{background:#f5c518;color:#111;border:0;padding:11px 14px;border-radius:9px;font-weight:800;cursor:pointer;margin:4px 4px 4px 0}
-button.ghost{background:#262626;color:#f5f2ea}.note{color:#b8b2a3;font-size:.92rem}.ok{color:#7ee787}code{word-break:break-all}</style></head>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+<style>body{margin:0;font-family:'DM Sans',system-ui,sans-serif;background:#070809;color:#f2f3f4}main{max-width:860px;margin:0 auto;padding:24px 18px}
+.card{background:#121416;border:1px solid #383c40;border-radius:12px;padding:16px;margin:14px 0}
+input,select{width:100%;padding:10px;margin:5px 0 10px;background:#090b0d;border:1px solid #383c40;border-radius:8px;color:#f2f3f4}
+button{background:#f04b36;color:#090a0b;border:0;padding:11px 14px;border-radius:9px;font-weight:800;cursor:pointer;margin:4px 4px 4px 0}
+button.ghost{background:#262626;color:#f2f3f4}.note{color:#b8b2a3;font-size:.92rem}.ok{color:#7ee787}code{word-break:break-all}h1,h2{font-family:Oswald,Impact,sans-serif;text-transform:uppercase;letter-spacing:.01em}</style></head>
 <body><main><h1>MAC Admin</h1>
 <p class="note">Private page. Enter the ADMIN_KEY you set in .env. Use this to (1) turn an approved quote into a payment link, and (2) release or capture a deposit when a trailer comes back.</p>
 <div class="card"><label>Admin key<input id="key" type="password" placeholder="ADMIN_KEY"></label><button id="load">Load bookings &amp; requests</button> <span id="status"></span></div>
