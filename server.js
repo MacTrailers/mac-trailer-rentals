@@ -41,6 +41,17 @@ const express = require('express');
 const PORT = process.env.PORT || 3000;
 const BASE_URL = (process.env.BASE_URL || `http://localhost:${PORT}`).replace(/\/$/, '');
 const ADMIN_KEY = process.env.ADMIN_KEY || 'change-me';
+// --- email alerts for new rental requests (Resend, free tier) ---
+// Set RESEND_API_KEY in Render to switch alerts on; with no key the site
+// works exactly as before and requests just sit in the admin page.
+// IMPORTANT: the free sender onboarding@resend.dev can only email the
+// address the Resend account signed up with — so sign up with the same
+// address as NOTIFY_EMAIL (mactrailerrentals@yahoo.com). To send from
+// requests@mactrailerrentals.com later, verify that domain in Resend
+// and set EMAIL_FROM to it. Free tier: 3,000 emails/month, 100/day.
+const RESEND_API_KEY = process.env.RESEND_API_KEY || '';
+const NOTIFY_EMAIL = process.env.NOTIFY_EMAIL || 'mactrailerrentals@yahoo.com';
+const EMAIL_FROM = process.env.EMAIL_FROM || 'MAC Trailer Rental <onboarding@resend.dev>';
 const DEMO = !process.env.STRIPE_SECRET_KEY;
 const EXTENDED = String(process.env.REQUEST_EXTENDED_AUTHORIZATION || 'false') === 'true';
 
@@ -128,13 +139,68 @@ function requireAdmin(req, res, next) {
   next();
 }
 
+// ---------- email alert when a new rental request comes in ----------
+// Fire-and-forget on purpose: the request is saved BEFORE this runs, and
+// a failed email must never lose or block a customer's request.
+function escapeHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+async function sendRequestAlert(r) {
+  if (!RESEND_API_KEY) { console.log('[email] RESEND_API_KEY not set — alert disabled, request saved in admin page.'); return; }
+  const t = TRAILERS[r.trailerId];
+  const subject = `New trailer request — ${t.name} — ${r.startDate || '?'} to ${r.endDate || '?'} — ${r.name}`;
+  const text = [
+    `New rental request for MAC Trailer Rental:`,
+    ``,
+    `Customer: ${r.name}`,
+    `Phone: ${r.phone || '(none given)'}`,
+    `Email: ${r.email || '(none given)'}`,
+    `Trailer: ${t.name}`,
+    `Dates: ${r.startDate || '?'} to ${r.endDate || '?'}`,
+    `Details: ${r.details || '(none)'}`,
+    `Received: ${r.createdAt}`,
+    ``,
+    `Create the booking (and its pay link) in the admin page: ${BASE_URL}/admin.html`,
+  ].join('\n');
+  const mark = (status) => {
+    try {
+      const data = loadData();
+      const found = data.requests.find((x) => x.id === r.id);
+      if (found) { found.emailAlert = status; saveData(data); }
+    } catch (_) {}
+  };
+  try {
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        from: EMAIL_FROM,
+        to: [NOTIFY_EMAIL],
+        subject,
+        text,
+        html: `<p><strong>New rental request — ${escapeHtml(t.name)}</strong></p><p>Customer: ${escapeHtml(r.name)}<br>Phone: ${escapeHtml(r.phone || '(none given)')}<br>Email: ${escapeHtml(r.email || '(none given)')}<br>Dates: ${escapeHtml(r.startDate || '?')} to ${escapeHtml(r.endDate || '?')}<br>Details: ${escapeHtml(r.details || '(none)')}</p><p>Create the booking in the admin page: <a href="${escapeHtml(BASE_URL)}/admin.html">${escapeHtml(BASE_URL)}/admin.html</a></p>`,
+      }),
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) throw new Error(`Resend ${res.status}: ${await res.text()}`);
+    console.log(`[email] Alert sent for request ${r.id} to ${NOTIFY_EMAIL}`);
+    mark('sent');
+  } catch (err) {
+    // Never fail the request over email — it is already saved; Joe can
+    // still see it in the admin page. Log so the failure is visible in Render.
+    console.error(`[email] Alert FAILED for request ${r.id} (request is saved, check RESEND_API_KEY): ${err.message}`);
+    mark('failed');
+  }
+}
+
 // ---------- public: rental request (no payment taken at this stage) ----------
 app.post('/api/requests', (req, res) => {
   const { name, email, phone, trailerId, startDate, endDate, details } = req.body || {};
   if (!name || !(email || phone) || !TRAILERS[trailerId]) return res.status(400).json({ error: 'Name, a contact, and a valid trailer are required.' });
   const data = loadData();
-  const r = { id: id(), name, email: email || '', phone: phone || '', trailerId, startDate: startDate || '', endDate: endDate || '', details: details || '', createdAt: now(), status: 'new' };
+  const r = { id: id(), name, email: email || '', phone: phone || '', trailerId, startDate: startDate || '', endDate: endDate || '', details: details || '', createdAt: now(), status: 'new', emailAlert: RESEND_API_KEY ? 'sending' : 'disabled' };
   data.requests.push(r); saveData(data);
+  sendRequestAlert(r); // async, never awaited — a slow/failed email can't block the reply
   res.json({ ok: true, request: r });
 });
 

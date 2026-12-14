@@ -25,5 +25,9 @@ services:
         sync: false # a long random password Joe invents for /admin.html
       - key: BASE_URL
         sync: false # Start: https://mac-trailers-rentals.onrender.com — then switch to https://mactrailerrentals.com (bought at Porkbun, 2026-11-28) once DNS is pointed at Render
+      - key: RESEND_API_KEY
+        sync: false # Free Resend key (re_...) — switches on the email alert for new rental requests. No key = no alerts, site still works.
+      - key: NOTIFY_EMAIL
+        value: "mactrailerrentals@yahoo.com" # where new-request alerts go; must match the email the Resend account signed up with while sending from onboarding@resend.dev
       - key: REQUEST_EXTENDED_AUTHORIZATION
         value: "false"
